@@ -58,3 +58,10 @@ export interface Debt {
   updated_at: string;
   metadata: Record<string, string>;
 } 
+
+export interface PaginatedDebts {
+  data: Debt[];
+  next_cursor: string | null;
+  prev_cursor: string | null;
+  total_count: number;
+}

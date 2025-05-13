@@ -1,18 +1,24 @@
 import { Button } from "@/components/ui/button";
 import DebtsTable from "@/components/debts-table";
-import { getDebts } from "@/services/debts";
+
 import { getUser } from "@/lib/user";
-import { User } from "@/types/auth";
+import { fetchPaginatedDebts } from "@/services/debts";
+import { PaginatedDebts } from "@/types/debt";
 
 const Dashboard = async () => {
   const user = await getUser();
-  const debts = await getDebts(user?.org_id);
+  const paginatedDebts: PaginatedDebts = await fetchPaginatedDebts({
+    orgId: user?.org_id || null,
+    limit: 20,
+    cursor: null,
+    isNext: true
+  });
 
-  console.log(debts);
+  console.log(paginatedDebts);
 
   return (
     <div>
-      <DebtsTable debts={debts} />
+      <DebtsTable paginatedDebts={paginatedDebts} />
     </div>
   )
 };

@@ -1,8 +1,9 @@
 import { OPHELOS_API_URL } from '@/lib/constants';
 import getAccessToken from './access_token';
 import { getOphelosOrgId } from './org_mapping';
-import { Debt } from '@/types/debt';
+import { Debt, PaginatedDebts } from '@/types/debt';
 import { cache } from 'react';
+import { parseLinkHeader, extractCursorFromUrl } from './data/cursor-pagination';
 
 const headers = {
   'Content-Type': 'application/json',
@@ -30,33 +31,49 @@ export const getDebts = cache(async (orgId: string | undefined): Promise<Debt[]>
   return fetchDebts(orgId);
 });
 
-// Function to fetch paginated debts with cursor support
-export async function fetchPaginatedDebts(params: {
-  orgId: string;
+interface PaginatedDebtsParams {
+  orgId: string | null;
   limit?: number;
   cursor?: string | null;
-  isNext?: boolean;
-}): Promise<{
-  data: Debt[];
-  next_cursor?: string | null;
-  prev_cursor?: string | null;
-}> {
-  const { orgId, limit = 10, cursor, isNext = true } = params;
+  isNext?: boolean; 
+}
+
+export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise<PaginatedDebts> {
+  if (!params.orgId) {
+    return {
+      data: [],
+      next_cursor: null,
+      prev_cursor: null,
+      total_count: 0
+    };
+  }
+  
+  const { orgId, limit = 20, cursor, isNext = true } = params;
   const ophelosOrgId = getOphelosOrgId(orgId);
   
   // Build the URL with cursor parameters if available
   let url = `${OPHELOS_API_URL}/debts/search?query=organisation_id=${ophelosOrgId}&expand[]=customer&limit=${limit}`;
   
   if (cursor) {
-    url += `&${isNext ? 'starting_after' : 'ending_before'}=${cursor}`;
+    url += `&${isNext ? 'after' : 'before'}=${cursor}`;
   }
   
   const response = await fetch(url, { headers });
   const data = await response.json();
   
+  // Extract pagination info from headers
+  const linkHeader = response.headers.get('Link');
+  const totalCount = response.headers.get('X-Total-Count');
+  const links = parseLinkHeader(linkHeader);
+  
+  // Extract cursors from the Link header
+  const nextCursor = links.next ? extractCursorFromUrl(links.next) : null;
+  const prevCursor = links.prev ? extractCursorFromUrl(links.prev, 'before') : null;
+  
   return {
     data: data.data,
-    next_cursor: data.has_more ? data.data[data.data.length - 1]?.id : null,
-    prev_cursor: cursor ? data.data[0]?.id : null
+    next_cursor: nextCursor,
+    prev_cursor: prevCursor,
+    total_count: totalCount ? parseInt(totalCount, 10) : 0
   };
 }

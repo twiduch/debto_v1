@@ -2,17 +2,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import DebtControls from "./debt-controls";
 import CaseStatusBadge, { CaseStatus } from "./case-status-badge";
-import { Debt } from "@/types/debt";
+import { Debt, PaginatedDebts } from "@/types/debt";
 import { Customer } from "@/types/customer";
 
-const DebtsTable = ({ debts }: { debts: Debt[] }) => {
+const DebtsTable = ({ paginatedDebts }: { paginatedDebts: PaginatedDebts }) => {
   // const [selectedCases, setSelectedCases] = useState<string[]>([]);
   // const [searchQuery, setSearchQuery] = useState("");
   // const itemsPerPage = 10;
   
 
   // Use real debts data if available
-  const debtsList = debts && debts.length > 0 ? debts.map(debt => {
+  const debtsList = paginatedDebts && paginatedDebts.data.length > 0 ? paginatedDebts.data.map(debt => {
     const customerName = typeof debt.customer === 'string' 
       ? debt.customer 
       : `${debt.customer.first_name} ${debt.customer.last_name}`;
