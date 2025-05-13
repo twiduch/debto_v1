@@ -1,7 +1,4 @@
 import type { Metadata } from 'next'
-import { ThemeProvider } from 'next-themes';
-
-// These styles apply to every route in the application
 import "@/assets/styles/globals.css";
 import { APP_DESCRIPTION, APP_NAME, APP_BASE_URL } from '@/lib/constants';
 

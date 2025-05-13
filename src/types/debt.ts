@@ -25,7 +25,7 @@ export interface DebtSummary {
   amount_paid: number;
   amount_remaining: number;
   breakdown: DebtBreakdown;
-  history: any[];
+  history: string[];
   created_at: string;
   updated_at: string;
 }
@@ -51,8 +51,8 @@ export interface Debt {
   payments: string[];
   payment_plans: string[];
   tags: string[];
-  configurations: Record<string, any>;
-  calculated_configurations: Record<string, any>;
+  configurations: Record<string, unknown>;
+  calculated_configurations: Record<string, unknown>;
   start_at: string;
   created_at: string;
   updated_at: string;

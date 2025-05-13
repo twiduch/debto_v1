@@ -1,5 +1,5 @@
 import { Auth0Client } from "@auth0/nextjs-auth0/server"
-import { AUTH0_ORGANIZATION, APP_BASE_URL } from "@/lib/constants"
+import { AUTH0_ORGANIZATION } from "@/lib/constants"
 
 export const auth0 = new Auth0Client({
   signInReturnToPath: "/dashboard",

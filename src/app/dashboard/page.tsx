@@ -1,26 +1,19 @@
-import { Button } from "@/components/ui/button";
-import DebtsTable from "@/components/debts-table";
-
-import { getUser } from "@/lib/user";
-import { fetchPaginatedDebts } from "@/services/debts";
-import { PaginatedDebts } from "@/types/debt";
+import DebtsClient from "./debts-client";
+import { fetchInitialData, fetchNextPage, fetchPrevPage } from "./actions";
 
 const Dashboard = async () => {
-  const user = await getUser();
-  const paginatedDebts: PaginatedDebts = await fetchPaginatedDebts({
-    orgId: user?.org_id || null,
-    limit: 20,
-    cursor: null,
-    isNext: true
-  });
-
-  console.log(paginatedDebts);
-
+  // Get initial data
+  const initialData = await fetchInitialData();
+  console.log(initialData)
   return (
-    <div>
-      <DebtsTable paginatedDebts={paginatedDebts} />
+    <div className="container mx-auto py-6">
+      <DebtsClient 
+        initialData={initialData} 
+        fetchNextPage={fetchNextPage}
+        fetchPrevPage={fetchPrevPage}
+      />
     </div>
-  )
+  );
 };
 
 export default Dashboard;
