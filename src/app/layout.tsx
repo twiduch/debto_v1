@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: APP_DESCRIPTION,
   metadataBase: new URL(APP_BASE_URL),
   icons: {
-    icon: '/images/favicon.ico',
+    icon: '/images/favicon.png',
   },
 }
 
@@ -24,18 +24,11 @@ export default async function RootLayout({
 }) {
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        {children}
 
-            {children}
 
-        </ThemeProvider>
       </body>
     </html>
   )
