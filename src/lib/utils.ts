@@ -5,5 +5,5 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export const devLog = (message: string, ...args: any[]) =>
+export const devLog = (message: string, ...args: string[]) =>
   process.env.DEV_LOGS === "true" ? console.log(message, ...args) : null;
