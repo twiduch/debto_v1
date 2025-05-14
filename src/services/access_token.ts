@@ -23,8 +23,7 @@ const getAccessToken = async () => {
       client_id: process.env.OPHELOS_AUTH0_CLIENT_ID,
       client_secret: process.env.OPHELOS_AUTH0_CLIENT_SECRET,
       audience: process.env.OPHELOS_AUTH0_AUDIENCE,
-      grant_type: 'client_credentials',
-      organization: "org_4xmTWmF3MhHntRC3"
+      grant_type: 'client_credentials'
     })
   });
 
