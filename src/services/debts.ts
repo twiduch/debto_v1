@@ -3,6 +3,7 @@ import getAccessToken from './access_token';
 import { getOphelosOrgId } from './org_mapping';
 import { PaginatedDebts } from '@/types/debt';
 import { parseLinkHeader, extractCursorFromUrl } from './data/cursor-pagination';
+import { devLog } from '@/lib/utils';
 
 const headers = {
   'Content-Type': 'application/json',
@@ -47,7 +48,9 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
   // Extract cursors from the Link header
   const nextCursor = links.next ? extractCursorFromUrl(links.next) : null;
   const prevCursor = links.prev ? extractCursorFromUrl(links.prev, 'before') : null;
-  
+  devLog("access token from app", await getAccessToken())
+  devLog("data", data)
+
   return {
     data: data.data,
     next_cursor: nextCursor,

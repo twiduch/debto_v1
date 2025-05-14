@@ -1,4 +1,5 @@
 import { AUTH0_DOMAIN } from "@/lib/constants";
+import { devLog } from "@/lib/utils";
 
 let cachedToken: string | null = null;
 let tokenExpiry = 0;
@@ -31,6 +32,8 @@ const getAccessToken = async () => {
     throw new Error('Failed to fetch access token');
   }
   const data = await response.json();
+  devLog("access token from Auth0", data)
+
   cachedToken = data.access_token;
   tokenExpiry = now + data.expires_in;
   return cachedToken;

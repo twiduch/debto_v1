@@ -3,10 +3,12 @@
 import { fetchPaginatedDebts } from "@/services/debts";
 import { PaginatedDebts } from "@/types/debt";
 import { getUser } from "@/lib/user";
+import { devLog } from "@/lib/utils";
 
 // Helper to get the current user's orgId
 async function getCurrentUserOrgId(): Promise<string | null> {
   const user = await getUser();
+  devLog("user", user)
   return user?.org_id || null;
 }
 
