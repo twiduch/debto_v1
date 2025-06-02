@@ -5,11 +5,6 @@ import { PaginatedDebts } from '@/types/debt';
 import { parseLinkHeader, extractCursorFromUrl } from './data/cursor-pagination';
 import { devLog } from '@/lib/utils';
 
-const headers = {
-  'Content-Type': 'application/json',
-  'Authorization': `Bearer ${await getAccessToken()}`
-}
-
 interface PaginatedDebtsParams {
   orgId: string | null;
   limit?: number;
@@ -27,15 +22,21 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
     };
   }
   
-  const { orgId, limit = 20, cursor, isNext = true } = params;
+  const { orgId, limit = 5, cursor, isNext = true } = params;
   const ophelosOrgId = getOphelosOrgId(orgId);
   
   // Build the URL with cursor parameters if available
   let url = `${OPHELOS_API_URL}/debts/search?query=organisation_id=${ophelosOrgId}&expand[]=customer&limit=${limit}`;
+  devLog("url", url)
   
   if (cursor) {
     url += `&${isNext ? 'after' : 'before'}=${cursor}`;
   }
+
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${await getAccessToken()}`
+  };
   
   const response = await fetch(url, { headers });
   const data = await response.json();
@@ -57,4 +58,40 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
     prev_cursor: prevCursor,
     total_count: totalCount ? parseInt(totalCount, 10) : 0
   };
+}
+
+async function updateDebtStatus(debtIds: string[], action: 'pause' | 'resume'): Promise<void> {
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${await getAccessToken()}`
+  };
+
+  for (const debtId of debtIds) {
+    try {
+      const url = `${OPHELOS_API_URL}/debts/${debtId}/${action}`;
+      
+      const response = await fetch(url, {
+        method: 'POST',
+        headers
+      });
+      
+      if (!response.ok) {
+        devLog(`Failed to ${action} debt ${debtId}:`, response.statusText);
+        throw new Error(`Failed to ${action} debt ${debtId}: ${response.statusText}`);
+      }
+      
+      devLog(`Successfully ${action}d debt: ${debtId}`);
+    } catch (error) {
+      devLog(`Error ${action}ing debt ${debtId}:`, error);
+      throw error;
+    }
+  }
+}
+
+export async function pauseDebts({ debtIds }: { debtIds: string[] }): Promise<void> {
+  return updateDebtStatus(debtIds, 'pause');
+}
+
+export async function resumeDebts({ debtIds }: { debtIds: string[] }): Promise<void> {
+  return updateDebtStatus(debtIds, 'resume');
 }

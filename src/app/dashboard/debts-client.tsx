@@ -37,6 +37,14 @@ export default function DebtsClient({
     });
   }, [paginatedDebts.prev_cursor, fetchPrevPage]);
 
+  const handlePause = useCallback((): void => {
+    console.log("handlePause");
+  }, []);
+
+  const handleResume = useCallback((): void => {
+    console.log("handleResume");
+  }, []); 
+
   return (
     <div className={isPending ? "opacity-50" : ""}>
       <DebtsTable 

@@ -1,14 +1,17 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../ui/button";
 
-const PaginationControls = (params: {
+interface PaginationControlsProps {
   total_count: number;
   prev_cursor: string | null;
   next_cursor: string | null;
-  onNext?: () => void;
-  onPrevious?: () => void;
-}) => {
+  onNext: () => void;
+  onPrevious: () => void;
+}
+
+const PaginationControls = (params: PaginationControlsProps) => {
   const { total_count, prev_cursor, next_cursor, onNext, onPrevious } = params;
+
   return ( 
     <div className="mt-4 flex justify-between items-center">
       <div className="text-sm text-muted-foreground">

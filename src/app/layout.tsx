@@ -24,8 +24,6 @@ export default async function RootLayout({
     <html lang="en">
       <body>
         {children}
-
-
       </body>
     </html>
   )

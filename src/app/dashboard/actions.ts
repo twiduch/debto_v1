@@ -15,9 +15,10 @@ async function getCurrentUserOrgId(): Promise<string | null> {
 // Initial data fetch
 export async function fetchInitialData(): Promise<PaginatedDebts> {
   const orgId = await getCurrentUserOrgId();
+  devLog("orgId", orgId)
   return fetchPaginatedDebts({
     orgId,
-    limit: 20,
+    limit: 5,
     cursor: null,
     isNext: true
   });
@@ -28,7 +29,7 @@ export async function fetchNextPage(cursor: string | null): Promise<PaginatedDeb
   const orgId = await getCurrentUserOrgId();
   return fetchPaginatedDebts({
     orgId,
-    limit: 20,
+    limit: 5,
     cursor,
     isNext: true
   });
@@ -39,7 +40,7 @@ export async function fetchPrevPage(cursor: string | null): Promise<PaginatedDeb
   const orgId = await getCurrentUserOrgId();
   return fetchPaginatedDebts({
     orgId,
-    limit: 20,
+    limit: 5,
     cursor,
     isNext: false
   });

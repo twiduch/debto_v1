@@ -12,22 +12,27 @@ import { transformDebtsToListItems, truncateText } from "./transformers";
 
 interface DebtsTableProps {
   paginatedDebts: PaginatedDebts;
-  onNext?: () => void;
-  onPrevious?: () => void;
+  onNext: () => void;
+  onPrevious: () => void;
 }
 
-const DebtsTable = ({ paginatedDebts, onNext, onPrevious }: DebtsTableProps) => {
+const DebtsTable = (params: DebtsTableProps) => {
+  const { paginatedDebts, onNext, onPrevious } = params;
   const [selectedCases, setSelectedCases] = useState<string[]>([]);
   
-  const { handleSelectCase } = createHandlers(
-    setSelectedCases,
+  const { handleSelectCase, handlePause, handleResume } = createHandlers(
+    setSelectedCases
   );
 
   const debtsList = transformDebtsToListItems(paginatedDebts);
 
   return (
     <div>
-      <DebtControls />
+      <DebtControls 
+        selectedCases={selectedCases}
+        onPause={() => handlePause(selectedCases)}
+        onResume={() => handleResume(selectedCases)}
+      />
       <div className="border rounded-md">
         <Table>
           <TableHeader>
