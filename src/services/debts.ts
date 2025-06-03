@@ -12,8 +12,17 @@ interface PaginatedDebtsParams {
   isNext?: boolean; 
 }
 
+export interface DebtStatusResult {
+  successIds: string[];
+  errorIds: string[];
+  errors: { id: string; message: string }[];
+}
+
 export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise<PaginatedDebts> {
+  devLog('fetchPaginatedDebts called with params:', params);
+  
   if (!params.orgId) {
+    devLog('No orgId provided, returning empty result');
     return {
       data: [],
       next_cursor: null,
@@ -27,11 +36,13 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
   
   // Build the URL with cursor parameters if available
   let url = `${OPHELOS_API_URL}/debts/search?query=organisation_id=${ophelosOrgId}&expand[]=customer&limit=${limit}`;
-  devLog("url", url)
   
   if (cursor) {
     url += `&${isNext ? 'after' : 'before'}=${cursor}`;
+    devLog('Added cursor to URL:', `${isNext ? 'after' : 'before'}=${cursor}`);
   }
+  
+  devLog("Final URL:", url);
 
   const headers = {
     'Content-Type': 'application/json',
@@ -46,11 +57,15 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
   const totalCount = response.headers.get('X-Total-Count');
   const links = parseLinkHeader(linkHeader);
   
+  devLog('Link header:', linkHeader);
+  devLog('Parsed links:', links);
+  
   // Extract cursors from the Link header
   const nextCursor = links.next ? extractCursorFromUrl(links.next) : null;
   const prevCursor = links.prev ? extractCursorFromUrl(links.prev, 'before') : null;
-  devLog("access token from app", await getAccessToken())
-  devLog("data", data)
+  
+  devLog('Extracted cursors - next:', nextCursor, 'prev:', prevCursor);
+  devLog('Response data count:', data.data?.length);
 
   return {
     data: data.data,
@@ -60,10 +75,16 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
   };
 }
 
-async function updateDebtStatus(debtIds: string[], action: 'pause' | 'resume'): Promise<void> {
+async function updateDebtStatus(debtIds: string[], action: 'pause' | 'resume'): Promise<DebtStatusResult> {
   const headers = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${await getAccessToken()}`
+  };
+
+  const result: DebtStatusResult = {
+    successIds: [],
+    errorIds: [],
+    errors: []
   };
 
   for (const debtId of debtIds) {
@@ -76,22 +97,29 @@ async function updateDebtStatus(debtIds: string[], action: 'pause' | 'resume'): 
       });
       
       if (!response.ok) {
-        devLog(`Failed to ${action} debt ${debtId}:`, response.statusText);
-        throw new Error(`Failed to ${action} debt ${debtId}: ${response.statusText}`);
+        const errorMessage = `Failed to ${action} debt ${debtId}: ${response.statusText}`;
+        devLog(errorMessage);
+        result.errorIds.push(debtId);
+        result.errors.push({ id: debtId, message: errorMessage });
+      } else {
+        devLog(`Successfully ${action}d debt: ${debtId}`);
+        result.successIds.push(debtId);
       }
-      
-      devLog(`Successfully ${action}d debt: ${debtId}`);
     } catch (error) {
-      devLog(`Error ${action}ing debt ${debtId}:`, error);
-      throw error;
+      const errorMessage = `Error ${action}ing debt ${debtId}: ${error instanceof Error ? error.message : 'Unknown error'}`;
+      devLog(errorMessage, error);
+      result.errorIds.push(debtId);
+      result.errors.push({ id: debtId, message: errorMessage });
     }
   }
+
+  return result;
 }
 
-export async function pauseDebts({ debtIds }: { debtIds: string[] }): Promise<void> {
+export async function pauseDebts({ debtIds }: { debtIds: string[] }): Promise<DebtStatusResult> {
   return updateDebtStatus(debtIds, 'pause');
 }
 
-export async function resumeDebts({ debtIds }: { debtIds: string[] }): Promise<void> {
+export async function resumeDebts({ debtIds }: { debtIds: string[] }): Promise<DebtStatusResult> {
   return updateDebtStatus(debtIds, 'resume');
 }

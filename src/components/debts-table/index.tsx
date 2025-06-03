@@ -14,14 +14,16 @@ interface DebtsTableProps {
   paginatedDebts: PaginatedDebts;
   onNext: () => void;
   onPrevious: () => void;
+  onRefresh: () => void;
 }
 
 const DebtsTable = (params: DebtsTableProps) => {
-  const { paginatedDebts, onNext, onPrevious } = params;
+  const { paginatedDebts, onNext, onPrevious, onRefresh } = params;
   const [selectedCases, setSelectedCases] = useState<string[]>([]);
   
   const { handleSelectCase, handlePause, handleResume } = createHandlers(
-    setSelectedCases
+    setSelectedCases,
+    onRefresh
   );
 
   const debtsList = transformDebtsToListItems(paginatedDebts);

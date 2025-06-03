@@ -29,6 +29,7 @@ const statusMapping = (status: string) => {
       return 'closed'
     case 'paused':
       return 'paused'
+    case 'resumed':
     case 'initializing':
     case 'prepared':
       return 'active'

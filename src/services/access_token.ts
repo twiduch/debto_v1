@@ -14,6 +14,7 @@ const getAccessToken = async () => {
   if (cachedToken && tokenExpiry > now + 120) {
     return cachedToken;
   }
+  devLog("not cached")
 
   const response = await fetch(`https://${AUTH0_DOMAIN}/oauth/token`, {
     method: 'POST',
