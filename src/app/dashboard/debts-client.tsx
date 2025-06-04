@@ -75,6 +75,11 @@ export default function DebtsClient() {
     });
   }, [paginatedDebts, currentSearchTerm]);
 
+  const handleSearchChange = useCallback((): void => {
+    devLog('Search term is changing, clearing cursor');
+    setCurrentPageCursor(null);
+  }, []);
+
   const handleSearch = useCallback((searchResults: PaginatedDebts, searchTerm: string): void => {
     devLog('Search results received:', searchResults, 'searchTerm:', searchTerm);
     setCurrentSearchTerm(searchTerm);
@@ -122,6 +127,7 @@ export default function DebtsClient() {
         onPrevious={handlePrevious}
         onRefresh={handleRefresh}
         onSearch={handleSearch}
+        onSearchChange={handleSearchChange}
         onClearSearch={handleClearSearch}
       />
     </div>

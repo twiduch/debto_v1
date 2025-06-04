@@ -10,11 +10,12 @@ interface DebtControlsProps {
   onResume: () => void;
   onWithdraw: () => void;
   onSearch?: (results: PaginatedDebts, searchTerm: string) => void;
+  onSearchChange?: () => void;
   onClearSearch?: () => void;
 }
 
 const DebtControls = (params: DebtControlsProps) => {
-  const { selectedCases, onPause, onResume, onWithdraw, onSearch, onClearSearch } = params;
+  const { selectedCases, onPause, onResume, onWithdraw, onSearch, onSearchChange, onClearSearch } = params;
   const [searchValue, setSearchValue] = useState("");
   const [isSearching, setIsSearching] = useState(false);
 
@@ -56,7 +57,10 @@ const DebtControls = (params: DebtControlsProps) => {
           placeholder="Search account number..."
           className="px-4 py-2 border rounded-md pr-16"
           value={searchValue}
-          onChange={(e) => setSearchValue(e.target.value)}
+          onChange={(e) => {
+            setSearchValue(e.target.value);
+            onSearchChange?.();
+          }}
         />
         <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
           {isSearching && (
