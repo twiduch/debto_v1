@@ -74,7 +74,7 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
   };
 }
 
-async function updateDebtStatus(debtIds: string[], action: 'pause' | 'resume'): Promise<DebtStatusResult> {
+async function updateDebtStatus(debtIds: string[], action: 'pause' | 'resume' | 'withdraw'): Promise<DebtStatusResult> {
   const headers = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${await getAccessToken()}`
@@ -121,4 +121,8 @@ export async function pauseDebts({ debtIds }: { debtIds: string[] }): Promise<De
 
 export async function resumeDebts({ debtIds }: { debtIds: string[] }): Promise<DebtStatusResult> {
   return updateDebtStatus(debtIds, 'resume');
+}
+
+export async function closeDebts({ debtIds }: { debtIds: string[] }): Promise<DebtStatusResult> {
+  return updateDebtStatus(debtIds, 'withdraw');
 }

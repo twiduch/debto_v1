@@ -5,10 +5,11 @@ interface DebtControlsProps {
   selectedCases: string[];
   onPause: () => void;
   onResume: () => void;
+  onWithdraw: () => void;
 }
 
 const DebtControls = (params: DebtControlsProps) => {
-  const { selectedCases, onPause, onResume } = params;
+  const { selectedCases, onPause, onResume, onWithdraw } = params;
 
   return ( 
     <div className="flex items-center justify-between pb-4">
@@ -40,9 +41,10 @@ const DebtControls = (params: DebtControlsProps) => {
         <Button 
           variant="outline" 
           size="sm" 
-
+          onClick={onWithdraw}
+          disabled={selectedCases.length === 0}
         >
-          <FileX className="h-4 w-4 mr-1" /> Close
+          <FileX className="h-4 w-4 mr-1" /> Close ({selectedCases.length})
         </Button>
       </div>
     </div>

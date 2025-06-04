@@ -3,7 +3,7 @@
 import { useTransition, useState, useCallback, useEffect } from 'react';
 import DebtsTable from "@/components/debts-table";
 import { PaginatedDebts } from "@/types/debt";
-import { fetchInitialData, fetchNextPage, fetchPrevPage, refreshCurrentData } from './actions';
+import { fetchNextPage, fetchPrevPage, refreshCurrentData } from './actions';
 import { devLog } from '@/lib/utils';
 
 export default function DebtsClient() {
@@ -17,7 +17,7 @@ export default function DebtsClient() {
     const loadInitialData = async () => {
       try {
         devLog('Loading initial data...');
-        const data = await fetchInitialData();
+        const data = await refreshCurrentData(null, true);
         if (isMounted) {
           setPaginatedDebts(data);
           setIsInitialLoading(false);
@@ -40,7 +40,6 @@ export default function DebtsClient() {
   const handleRefresh = useCallback((): void => {
     if (!paginatedDebts) return;
     
-    devLog('Refreshing with cursor:', currentPageCursor);
     startTransition(async () => {
       const refreshedData = await refreshCurrentData(currentPageCursor, true);
       setPaginatedDebts(refreshedData);
@@ -50,22 +49,8 @@ export default function DebtsClient() {
   const handleNext = useCallback((): void => {
     if (!paginatedDebts?.next_cursor) return;
     
-    devLog('Going to next page with cursor:', paginatedDebts.next_cursor);
-    devLog('Current page data:', { 
-      total_count: paginatedDebts.total_count,
-      data_length: paginatedDebts.data.length,
-      prev_cursor: paginatedDebts.prev_cursor,
-      next_cursor: paginatedDebts.next_cursor 
-    });
-    
     startTransition(async () => {
       const nextData = await fetchNextPage(paginatedDebts.next_cursor);
-      devLog('Next page received:', {
-        total_count: nextData.total_count,
-        data_length: nextData.data.length,
-        prev_cursor: nextData.prev_cursor,
-        next_cursor: nextData.next_cursor
-      });
       setPaginatedDebts(nextData);
       setCurrentPageCursor(paginatedDebts.next_cursor);
     });
@@ -83,7 +68,6 @@ export default function DebtsClient() {
     });
   }, [paginatedDebts]);
 
-  // Show loading state during initial load
   if (isInitialLoading) {
     return (
       <div className="container mx-auto py-6">
@@ -97,7 +81,6 @@ export default function DebtsClient() {
     );
   }
 
-  // Show error state if no data loaded
   if (!paginatedDebts) {
     return (
       <div className="container mx-auto py-6">

@@ -1,10 +1,19 @@
 import { Dispatch, SetStateAction } from "react";
-import { pauseDebtsAction, resumeDebtsAction } from "@/app/dashboard/actions";
+import { pauseDebtsAction, resumeDebtsAction, withdrawDebtsAction } from "@/app/dashboard/actions";
 import { devLog } from "@/lib/utils";
+
+interface DebtOperationResult {
+  success: boolean;
+  successIds: string[];
+  errorIds: string[];
+  errors: { id: string; message: string }[];
+  message: string;
+}
 
 export const createHandlers = (
   setSelectedCases: Dispatch<SetStateAction<string[]>>,
-  onRefresh: () => void
+  onRefresh: () => void,
+  onShowResult: (result: DebtOperationResult, operation: 'pause' | 'resume' | 'withdraw') => void
 ) => {
   const handleSelectCase = (caseId: string, isChecked: boolean) => {
     setSelectedCases(prev => 
@@ -17,67 +26,80 @@ export const createHandlers = (
   const handlePause = async (debtIds: string[]) => {
     try {
       const result = await pauseDebtsAction(debtIds);
-      devLog("pause result", result);
+      onShowResult(result, 'pause');
       
       if (result.success) {
-        console.log(result.message);
-        // Clear selected cases and refresh data
         setSelectedCases([]);
         onRefresh();
-        
-        // Log detailed results
-        if (result.successIds.length > 0) {
-          devLog('Successfully paused debts:', result.successIds);
-        }
-        if (result.errorIds.length > 0) {
-          devLog('Failed to pause debts:', result.errorIds);
-          result.errors.forEach(error => {
-            devLog(`Error for debt ${error.id}:`, error.message);
-          });
-        }
       } else {
-        result.errors.forEach(error => {
+        result.errors.forEach((error: { id: string; message: string }) => {
           devLog(`Error for debt ${error.id}:`, error.message);
         });
-        // Optionally show error message to user
       }
     } catch (error) {
       devLog("pause error", error);
       console.error('Failed to pause debts:', error);
-      // Optionally show error message to user
+      // Show error in dialog
+      onShowResult({
+        success: false,
+        successIds: [],
+        errorIds: debtIds,
+        errors: [{ id: 'all', message: error instanceof Error ? error.message : 'Unknown error occurred' }],
+        message: 'Failed to pause debts'
+      }, 'pause');
     }
   };
 
   const handleResume = async (debtIds: string[]) => {
     try {
       const result = await resumeDebtsAction(debtIds);
-      devLog("resume result", result);
+      onShowResult(result, 'resume');
       
       if (result.success) {
-        console.log(result.message);
-        // Clear selected cases and refresh data
         setSelectedCases([]);
         onRefresh();
-        
-        // Log detailed results
-        if (result.successIds.length > 0) {
-          devLog('Successfully resumed debts:', result.successIds);
-        }
-        if (result.errorIds.length > 0) {
-          devLog('Failed to resume debts:', result.errorIds);
-          result.errors.forEach(error => {
-            devLog(`Error for debt ${error.id}:`, error.message);
-          });
-        }
       } else {
-        result.errors.forEach(error => {
+        result.errors.forEach((error: { id: string; message: string }) => {
           devLog(`Error for debt ${error.id}:`, error.message);
         });
-        // Optionally show error message to user
       }
     } catch (error) {
       devLog("Failed to resume debts", error);
-      // Optionally show error message to user
+      // Show error in dialog
+      onShowResult({
+        success: false,
+        successIds: [],
+        errorIds: debtIds,
+        errors: [{ id: 'all', message: error instanceof Error ? error.message : 'Unknown error occurred' }],
+        message: 'Failed to resume debts'
+      }, 'resume');
+    }
+  };
+
+  const handleWithdraw = async (debtIds: string[]) => {
+    try {
+      const result = await withdrawDebtsAction(debtIds);
+      devLog("withdraw result", result);
+      onShowResult(result, 'withdraw');
+      
+      if (result.success) {
+        setSelectedCases([]);
+        onRefresh();
+      } else {
+        result.errors.forEach((error: { id: string; message: string }) => {
+          devLog(`Error for debt ${error.id}:`, error.message);
+        });
+      }
+    } catch (error) {
+      devLog("Failed to close debts", error);
+      // Show error in dialog
+      onShowResult({
+        success: false,
+        successIds: [],
+        errorIds: debtIds,
+        errors: [{ id: 'all', message: error instanceof Error ? error.message : 'Unknown error occurred' }],
+        message: 'Failed to close debts'
+      }, 'withdraw');
     }
   };
 
@@ -85,5 +107,6 @@ export const createHandlers = (
     handleSelectCase,
     handlePause,
     handleResume,
+    handleWithdraw,
   };
 }; 

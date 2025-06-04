@@ -8,4 +8,8 @@ export const AUTH0_DOMAIN: string | undefined = process.env.AUTH0_DOMAIN;
 export const OPHELOS_API_URL: string | undefined = process.env.OPHELOS_API_URL;
 export const OPHELOS_ORGANIZATION_ID: string | undefined = process.env.OPHELOS_ORGANIZATION_ID;
 
+export const TABLE_SIZE = 5;
+export const INACTIVITY_TIMEOUT = 20 * 60 * 1000; // 15 minutes in milliseconds
+export const INACTIVITY_WARNING_TIME = 2 * 60 * 1000; // 2 minutes warning
+
 export const DEV_LOGS: boolean = process.env.NEXT_PUBLIC_DEV_LOGS === 'true';

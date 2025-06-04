@@ -4,11 +4,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import DebtControls from "./debt-controls";
 import CaseStatusBadge from "./case-status-badge";
+import ResultDialog from "./result-dialog";
 import { PaginatedDebts } from "@/types/debt";
 import PaginationControls from "./pagination-controls";
 import { useState } from "react";
 import { createHandlers } from "./handlers";
 import { transformDebtsToListItems, truncateText } from "./transformers";
+
+interface DebtOperationResult {
+  success: boolean;
+  successIds: string[];
+  errorIds: string[];
+  errors: { id: string; message: string }[];
+  message: string;
+}
 
 interface DebtsTableProps {
   paginatedDebts: PaginatedDebts;
@@ -20,10 +29,36 @@ interface DebtsTableProps {
 const DebtsTable = (params: DebtsTableProps) => {
   const { paginatedDebts, onNext, onPrevious, onRefresh } = params;
   const [selectedCases, setSelectedCases] = useState<string[]>([]);
+  const [dialogState, setDialogState] = useState<{
+    isOpen: boolean;
+    result: DebtOperationResult | null;
+    operation: 'pause' | 'resume' | 'withdraw' | null;
+  }>({
+    isOpen: false,
+    result: null,
+    operation: null,
+  });
   
-  const { handleSelectCase, handlePause, handleResume } = createHandlers(
+  const handleShowResult = (result: DebtOperationResult, operation: 'pause' | 'resume' | 'withdraw') => {
+    setDialogState({
+      isOpen: true,
+      result,
+      operation,
+    });
+  };
+
+  const handleCloseDialog = () => {
+    setDialogState({
+      isOpen: false,
+      result: null,
+      operation: null,
+    });
+  };
+
+  const { handleSelectCase, handlePause, handleResume, handleWithdraw } = createHandlers(
     setSelectedCases,
-    onRefresh
+    onRefresh,
+    handleShowResult
   );
 
   const debtsList = transformDebtsToListItems(paginatedDebts);
@@ -34,6 +69,7 @@ const DebtsTable = (params: DebtsTableProps) => {
         selectedCases={selectedCases}
         onPause={() => handlePause(selectedCases)}
         onResume={() => handleResume(selectedCases)}
+        onWithdraw={() => handleWithdraw(selectedCases)}
       />
       <div className="border rounded-md">
         <Table>
@@ -89,6 +125,13 @@ const DebtsTable = (params: DebtsTableProps) => {
         next_cursor={paginatedDebts.next_cursor}
         onNext={onNext}
         onPrevious={onPrevious}
+      />
+
+      <ResultDialog
+        isOpen={dialogState.isOpen}
+        onClose={handleCloseDialog}
+        result={dialogState.result}
+        operation={dialogState.operation}
       />
     </div>
   );

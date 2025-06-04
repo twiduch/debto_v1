@@ -1,9 +1,10 @@
 'use server';
 
-import { fetchPaginatedDebts, pauseDebts, resumeDebts } from "@/services/debts";
+import { fetchPaginatedDebts, pauseDebts, resumeDebts, closeDebts } from "@/services/debts";
 import { PaginatedDebts } from "@/types/debt";
 import { getUser } from "@/lib/user";
 import { devLog } from "@/lib/utils";
+import { TABLE_SIZE } from "@/lib/constants";
 
 interface DebtOperationResult {
   success: boolean;
@@ -19,16 +20,51 @@ async function getCurrentUserOrgId(): Promise<string | null> {
   return user?.org_id || null;
 }
 
-// Initial data fetch
-export async function fetchInitialData(): Promise<PaginatedDebts> {
-  devLog('fetchInitialData called');
-  const orgId = await getCurrentUserOrgId();
-  return fetchPaginatedDebts({
-    orgId,
-    limit: 5,
-    cursor: null,
-    isNext: true
-  });
+// DRY helper function for debt operations
+async function createDebtOperationAction(
+  debtIds: string[],
+  operation: 'pause' | 'resume' | 'withdraw',
+  serviceFunction: (params: { debtIds: string[] }) => Promise<{
+    successIds: string[];
+    errorIds: string[];
+    errors: { id: string; message: string }[];
+  }>
+): Promise<DebtOperationResult> {
+  try {
+    const result = await serviceFunction({ debtIds });
+    
+    const hasErrors = result.errorIds.length > 0;
+    const hasSuccesses = result.successIds.length > 0;
+    
+    const operationPastTense = operation === 'pause' ? 'paused' : operation === 'resume' ? 'resumed' : 'closed';
+    const operationInfinitive = operation === 'withdraw' ? 'close' : operation;
+    
+    let message = '';
+    if (hasSuccesses && !hasErrors) {
+      message = `Successfully ${operationPastTense} ${result.successIds.length} debt(s)`;
+    } else if (hasSuccesses && hasErrors) {
+      message = `${operationPastTense.charAt(0).toUpperCase() + operationPastTense.slice(1)} ${result.successIds.length} debt(s), failed to ${operationInfinitive} ${result.errorIds.length} debt(s)`;
+    } else {
+      message = `Failed to ${operationInfinitive} all ${result.errorIds.length} debt(s)`;
+    }
+    
+    return {
+      success: !hasErrors || hasSuccesses, // Consider partial success as success
+      successIds: result.successIds,
+      errorIds: result.errorIds,
+      errors: result.errors,
+      message
+    };
+  } catch (error) {
+    devLog(`Failed to ${operation} debts:`, error);
+    return { 
+      success: false, 
+      successIds: [],
+      errorIds: debtIds,
+      errors: [{ id: 'all', message: error instanceof Error ? error.message : `Failed to ${operation} debts` }],
+      message: `Failed to ${operation} debts`
+    };
+  }
 }
 
 export async function refreshCurrentData(currentCursor: string | null = null, isNext: boolean = true): Promise<PaginatedDebts> {
@@ -36,7 +72,7 @@ export async function refreshCurrentData(currentCursor: string | null = null, is
   const orgId = await getCurrentUserOrgId();
   return fetchPaginatedDebts({
     orgId,
-    limit: 5,
+    limit: TABLE_SIZE,
     cursor: currentCursor,
     isNext
   });
@@ -47,7 +83,7 @@ export async function fetchNextPage(cursor: string | null): Promise<PaginatedDeb
   const orgId = await getCurrentUserOrgId();
   return fetchPaginatedDebts({
     orgId,
-    limit: 5,
+    limit: TABLE_SIZE,
     cursor,
     isNext: true
   });
@@ -59,7 +95,7 @@ export async function fetchPrevPage(cursor: string | null): Promise<PaginatedDeb
   const orgId = await getCurrentUserOrgId();
   return fetchPaginatedDebts({
     orgId,
-    limit: 5,
+    limit: TABLE_SIZE,
     cursor,
     isNext: false
   });
@@ -67,72 +103,15 @@ export async function fetchPrevPage(cursor: string | null): Promise<PaginatedDeb
 
 // Server action for pausing debts
 export async function pauseDebtsAction(debtIds: string[]): Promise<DebtOperationResult> {
-  try {
-    const result = await pauseDebts({ debtIds });
-    
-    const hasErrors = result.errorIds.length > 0;
-    const hasSuccesses = result.successIds.length > 0;
-    
-    let message = '';
-    if (hasSuccesses && !hasErrors) {
-      message = `Successfully paused ${result.successIds.length} debt(s)`;
-    } else if (hasSuccesses && hasErrors) {
-      message = `Paused ${result.successIds.length} debt(s), failed to pause ${result.errorIds.length} debt(s)`;
-    } else {
-      message = `Failed to pause all ${result.errorIds.length} debt(s)`;
-    }
-    
-    return {
-      success: !hasErrors || hasSuccesses, // Consider partial success as success
-      successIds: result.successIds,
-      errorIds: result.errorIds,
-      errors: result.errors,
-      message
-    };
-  } catch (error) {
-    devLog('Failed to pause debts:', error);
-    return { 
-      success: false, 
-      successIds: [],
-      errorIds: debtIds,
-      errors: [{ id: 'all', message: error instanceof Error ? error.message : 'Failed to pause debts' }],
-      message: 'Failed to pause debts'
-    };
-  }
+  return createDebtOperationAction(debtIds, 'pause', pauseDebts);
 }
 
 // Server action for resuming debts
 export async function resumeDebtsAction(debtIds: string[]): Promise<DebtOperationResult> {
-  try {
-    const result = await resumeDebts({ debtIds });
-    
-    const hasErrors = result.errorIds.length > 0;
-    const hasSuccesses = result.successIds.length > 0;
-    
-    let message = '';
-    if (hasSuccesses && !hasErrors) {
-      message = `Successfully resumed ${result.successIds.length} debt(s)`;
-    } else if (hasSuccesses && hasErrors) {
-      message = `Resumed ${result.successIds.length} debt(s), failed to resume ${result.errorIds.length} debt(s)`;
-    } else {
-      message = `Failed to resume all ${result.errorIds.length} debt(s)`;
-    }
-    
-    return {
-      success: !hasErrors || hasSuccesses, // Consider partial success as success
-      successIds: result.successIds,
-      errorIds: result.errorIds,
-      errors: result.errors,
-      message
-    };
-  } catch (error) {
-    devLog('Failed to resume debts:', error);
-    return { 
-      success: false, 
-      successIds: [],
-      errorIds: debtIds,
-      errors: [{ id: 'all', message: error instanceof Error ? error.message : 'Failed to resume debts' }],
-      message: 'Failed to resume debts'
-    };
-  }
+  return createDebtOperationAction(debtIds, 'resume', resumeDebts);
+}
+
+// Server action for withdrawing/closing debts
+export async function withdrawDebtsAction(debtIds: string[]): Promise<DebtOperationResult> {
+  return createDebtOperationAction(debtIds, 'withdraw', closeDebts);
 } 
