@@ -76,26 +76,28 @@ export async function refreshCurrentData(currentCursor: string | null = null, is
   });
 }
 
-export async function fetchNextPage(cursor: string | null): Promise<PaginatedDebts> {
-  devLog('fetchNextPage called with cursor:', cursor);
+export async function fetchNextPage(cursor: string | null, accountNumber?: string | null): Promise<PaginatedDebts> {
+  devLog('fetchNextPage called with cursor:', cursor, 'accountNumber:', accountNumber);
   const orgId = await getCurrentUserOrgId();
   return fetchPaginatedDebts({
     orgId,
     limit: TABLE_SIZE,
     cursor,
-    isNext: true
+    isNext: true,
+    accountNumber
   });
 }
 
 // Previous page
-export async function fetchPrevPage(cursor: string | null): Promise<PaginatedDebts> {
-  devLog('fetchPrevPage called with cursor:', cursor);
+export async function fetchPrevPage(cursor: string | null, accountNumber?: string | null): Promise<PaginatedDebts> {
+  devLog('fetchPrevPage called with cursor:', cursor, 'accountNumber:', accountNumber);
   const orgId = await getCurrentUserOrgId();
   return fetchPaginatedDebts({
     orgId,
     limit: TABLE_SIZE,
     cursor,
-    isNext: false
+    isNext: false,
+    accountNumber
   });
 }
 

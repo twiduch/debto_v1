@@ -24,7 +24,7 @@ interface DebtsTableProps {
   onNext: () => void;
   onPrevious: () => void;
   onRefresh: () => void;
-  onSearch?: (results: PaginatedDebts) => void;
+  onSearch?: (results: PaginatedDebts, searchTerm: string) => void;
   onClearSearch?: () => void;
 }
 

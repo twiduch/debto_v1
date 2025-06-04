@@ -10,6 +10,7 @@ export default function DebtsClient() {
   const [paginatedDebts, setPaginatedDebts] = useState<PaginatedDebts | null>(null);
   const [originalDebts, setOriginalDebts] = useState<PaginatedDebts | null>(null);
   const [currentPageCursor, setCurrentPageCursor] = useState<string | null>(null);
+  const [currentSearchTerm, setCurrentSearchTerm] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
 
@@ -53,32 +54,34 @@ export default function DebtsClient() {
     if (!paginatedDebts?.next_cursor) return;
     
     startTransition(async () => {
-      const nextData = await fetchNextPage(paginatedDebts.next_cursor);
+      const nextData = await fetchNextPage(paginatedDebts.next_cursor, currentSearchTerm);
       setPaginatedDebts(nextData);
       setCurrentPageCursor(paginatedDebts.next_cursor);
     });
-  }, [paginatedDebts]);
+  }, [paginatedDebts, currentSearchTerm]);
 
   const handlePrevious = useCallback((): void => {
     if (!paginatedDebts?.prev_cursor) return;
     
-    devLog('Going to previous page with cursor:', paginatedDebts.prev_cursor);
+    devLog('Going to previous page with cursor:', paginatedDebts.prev_cursor, 'searchTerm:', currentSearchTerm);
     
     startTransition(async () => {
-      const prevData = await fetchPrevPage(paginatedDebts.prev_cursor);
+      const prevData = await fetchPrevPage(paginatedDebts.prev_cursor, currentSearchTerm);
       setPaginatedDebts(prevData);
       setCurrentPageCursor(null);
     });
-  }, [paginatedDebts]);
+  }, [paginatedDebts, currentSearchTerm]);
 
-  const handleSearch = useCallback((searchResults: PaginatedDebts): void => {
-    devLog('Search results received:', searchResults);
+  const handleSearch = useCallback((searchResults: PaginatedDebts, searchTerm: string): void => {
+    devLog('Search results received:', searchResults, 'searchTerm:', searchTerm);
+    setCurrentSearchTerm(searchTerm);
     setPaginatedDebts(searchResults);
     setCurrentPageCursor(null); // Reset pagination cursor for search results
   }, []);
 
   const handleClearSearch = useCallback((): void => {
     devLog('Clearing search, returning to original data');
+    setCurrentSearchTerm(null);
     if (originalDebts) {
       setPaginatedDebts(originalDebts);
       setCurrentPageCursor(null);

@@ -9,7 +9,7 @@ interface DebtControlsProps {
   onPause: () => void;
   onResume: () => void;
   onWithdraw: () => void;
-  onSearch?: (results: PaginatedDebts) => void;
+  onSearch?: (results: PaginatedDebts, searchTerm: string) => void;
   onClearSearch?: () => void;
 }
 
@@ -27,7 +27,7 @@ const DebtControls = (params: DebtControlsProps) => {
     setIsSearching(true);
     try {
       const results = await searchAccountNumberAction(accountNumber.trim());
-      onSearch?.(results);
+      onSearch?.(results, accountNumber.trim());
     } catch (error) {
       console.error('Search failed:', error);
     } finally {

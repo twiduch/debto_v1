@@ -34,11 +34,12 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
   const { orgId, limit = 5, cursor, isNext = true, accountNumber } = params;
   const ophelosOrgId = getOphelosOrgId(orgId);
   
-  let url = `${OPHELOS_API_URL}/debts/search?query=organisation_id=${ophelosOrgId}&expand[]=customer&limit=${limit}`;
+  let query = `organisation_id=${ophelosOrgId}`;
   if (accountNumber) {
-    url += `&query=account_number:${accountNumber}`;
+    query += ` AND account_number:${accountNumber}`;
   }
-
+  
+  let url = `${OPHELOS_API_URL}/debts/search?query=${encodeURIComponent(query)}&expand[]=customer&limit=${limit}`;
 
   if (cursor) {
     url += `&${isNext ? 'after' : 'before'}=${cursor}`;
