@@ -8,6 +8,7 @@ import { devLog } from '@/lib/utils';
 
 export default function DebtsClient() {
   const [paginatedDebts, setPaginatedDebts] = useState<PaginatedDebts | null>(null);
+  const [originalDebts, setOriginalDebts] = useState<PaginatedDebts | null>(null);
   const [currentPageCursor, setCurrentPageCursor] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -20,6 +21,7 @@ export default function DebtsClient() {
         const data = await refreshCurrentData(null, true);
         if (isMounted) {
           setPaginatedDebts(data);
+          setOriginalDebts(data);
           setIsInitialLoading(false);
         }
       } catch (error) {
@@ -43,6 +45,7 @@ export default function DebtsClient() {
     startTransition(async () => {
       const refreshedData = await refreshCurrentData(currentPageCursor, true);
       setPaginatedDebts(refreshedData);
+      setOriginalDebts(refreshedData);
     });
   }, [currentPageCursor, paginatedDebts]);
   
@@ -67,6 +70,20 @@ export default function DebtsClient() {
       setCurrentPageCursor(null);
     });
   }, [paginatedDebts]);
+
+  const handleSearch = useCallback((searchResults: PaginatedDebts): void => {
+    devLog('Search results received:', searchResults);
+    setPaginatedDebts(searchResults);
+    setCurrentPageCursor(null); // Reset pagination cursor for search results
+  }, []);
+
+  const handleClearSearch = useCallback((): void => {
+    devLog('Clearing search, returning to original data');
+    if (originalDebts) {
+      setPaginatedDebts(originalDebts);
+      setCurrentPageCursor(null);
+    }
+  }, [originalDebts]);
 
   if (isInitialLoading) {
     return (
@@ -98,6 +115,8 @@ export default function DebtsClient() {
         onNext={handleNext}
         onPrevious={handlePrevious}
         onRefresh={handleRefresh}
+        onSearch={handleSearch}
+        onClearSearch={handleClearSearch}
       />
     </div>
   );

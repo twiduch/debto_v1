@@ -24,10 +24,12 @@ interface DebtsTableProps {
   onNext: () => void;
   onPrevious: () => void;
   onRefresh: () => void;
+  onSearch?: (results: PaginatedDebts) => void;
+  onClearSearch?: () => void;
 }
 
 const DebtsTable = (params: DebtsTableProps) => {
-  const { paginatedDebts, onNext, onPrevious, onRefresh } = params;
+  const { paginatedDebts, onNext, onPrevious, onRefresh, onSearch, onClearSearch } = params;
   const [selectedCases, setSelectedCases] = useState<string[]>([]);
   const [dialogState, setDialogState] = useState<{
     isOpen: boolean;
@@ -70,6 +72,8 @@ const DebtsTable = (params: DebtsTableProps) => {
         onPause={() => handlePause(selectedCases)}
         onResume={() => handleResume(selectedCases)}
         onWithdraw={() => handleWithdraw(selectedCases)}
+        onSearch={onSearch}
+        onClearSearch={onClearSearch}
       />
       <div className="border rounded-md">
         <Table>

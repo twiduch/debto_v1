@@ -1,6 +1,6 @@
 'use server';
 
-import { fetchPaginatedDebts, pauseDebts, resumeDebts, closeDebts } from "@/services/debts";
+import { fetchPaginatedDebts, pauseDebts, resumeDebts, withdrawDebts } from "@/services/debts";
 import { PaginatedDebts } from "@/types/debt";
 import { getUser } from "@/lib/user";
 import { devLog } from "@/lib/utils";
@@ -14,14 +14,12 @@ interface DebtOperationResult {
   message: string;
 }
 
-// Helper to get the current user's orgId
 async function getCurrentUserOrgId(): Promise<string | null> {
   const user = await getUser();
   return user?.org_id || null;
 }
 
-// DRY helper function for debt operations
-async function createDebtOperationAction(
+async function changeDebtOperationAction(
   debtIds: string[],
   operation: 'pause' | 'resume' | 'withdraw',
   serviceFunction: (params: { debtIds: string[] }) => Promise<{
@@ -103,15 +101,25 @@ export async function fetchPrevPage(cursor: string | null): Promise<PaginatedDeb
 
 // Server action for pausing debts
 export async function pauseDebtsAction(debtIds: string[]): Promise<DebtOperationResult> {
-  return createDebtOperationAction(debtIds, 'pause', pauseDebts);
+  return changeDebtOperationAction(debtIds, 'pause', pauseDebts);
 }
 
 // Server action for resuming debts
 export async function resumeDebtsAction(debtIds: string[]): Promise<DebtOperationResult> {
-  return createDebtOperationAction(debtIds, 'resume', resumeDebts);
+  return changeDebtOperationAction(debtIds, 'resume', resumeDebts);
 }
 
 // Server action for withdrawing/closing debts
 export async function withdrawDebtsAction(debtIds: string[]): Promise<DebtOperationResult> {
-  return createDebtOperationAction(debtIds, 'withdraw', closeDebts);
+  return changeDebtOperationAction(debtIds, 'withdraw', withdrawDebts);
 } 
+
+export async function searchAccountNumberAction(accountNumber: string): Promise<PaginatedDebts> {
+  devLog('searchAccountNumberAction called with accountNumber:', accountNumber);
+  const orgId = await getCurrentUserOrgId();
+  return fetchPaginatedDebts({
+    orgId,
+    limit: TABLE_SIZE,
+    accountNumber
+  });
+}

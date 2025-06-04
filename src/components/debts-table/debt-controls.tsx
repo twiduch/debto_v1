@@ -1,25 +1,77 @@
-import { FileX, Pause, Play } from "lucide-react";
+import { FileX, Pause, Play, X } from "lucide-react";
 import { Button } from "../ui/button";
+import { useState, useEffect, useCallback } from "react";
+import { searchAccountNumberAction } from "@/app/dashboard/actions";
+import { PaginatedDebts } from "@/types/debt";
 
 interface DebtControlsProps {
   selectedCases: string[];
   onPause: () => void;
   onResume: () => void;
   onWithdraw: () => void;
+  onSearch?: (results: PaginatedDebts) => void;
+  onClearSearch?: () => void;
 }
 
 const DebtControls = (params: DebtControlsProps) => {
-  const { selectedCases, onPause, onResume, onWithdraw } = params;
+  const { selectedCases, onPause, onResume, onWithdraw, onSearch, onClearSearch } = params;
+  const [searchValue, setSearchValue] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
+
+  const debouncedSearch = useCallback(async (accountNumber: string) => {
+    if (!accountNumber.trim()) {
+      onClearSearch?.();
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      const results = await searchAccountNumberAction(accountNumber.trim());
+      onSearch?.(results);
+    } catch (error) {
+      console.error('Search failed:', error);
+    } finally {
+      setIsSearching(false);
+    }
+  }, [onSearch, onClearSearch]);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      debouncedSearch(searchValue);
+    }, 1000);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchValue, debouncedSearch]);
+
+  const handleClearSearch = () => {
+    setSearchValue("");
+    onClearSearch?.();
+  };
 
   return ( 
     <div className="flex items-center justify-between pb-4">
-      <div>
+      <div className="relative">
         <input
           type="text"
-          placeholder="Search cases..."
-          className="px-4 py-2 border rounded-md"
-
+          placeholder="Search account number..."
+          className="px-4 py-2 border rounded-md pr-16"
+          value={searchValue}
+          onChange={(e) => setSearchValue(e.target.value)}
         />
+        <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
+          {isSearching && (
+            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-900"></div>
+          )}
+          {searchValue && (
+            <button
+              onClick={handleClearSearch}
+              className="p-1 rounded hover:bg-gray-100"
+              title="Clear search"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </div>
       </div>
       <div className="flex gap-2">
         <Button 

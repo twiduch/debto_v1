@@ -9,7 +9,8 @@ interface PaginatedDebtsParams {
   orgId: string | null;
   limit?: number;
   cursor?: string | null;
-  isNext?: boolean; 
+  isNext?: boolean;
+  accountNumber?: string | null;
 }
 
 export interface DebtStatusResult {
@@ -30,12 +31,15 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
     };
   }
   
-  const { orgId, limit = 5, cursor, isNext = true } = params;
+  const { orgId, limit = 5, cursor, isNext = true, accountNumber } = params;
   const ophelosOrgId = getOphelosOrgId(orgId);
   
-  // Build the URL with cursor parameters if available
   let url = `${OPHELOS_API_URL}/debts/search?query=organisation_id=${ophelosOrgId}&expand[]=customer&limit=${limit}`;
-  
+  if (accountNumber) {
+    url += `&query=account_number:${accountNumber}`;
+  }
+
+
   if (cursor) {
     url += `&${isNext ? 'after' : 'before'}=${cursor}`;
     devLog('Added cursor to URL:', `${isNext ? 'after' : 'before'}=${cursor}`);
@@ -123,6 +127,8 @@ export async function resumeDebts({ debtIds }: { debtIds: string[] }): Promise<D
   return updateDebtStatus(debtIds, 'resume');
 }
 
-export async function closeDebts({ debtIds }: { debtIds: string[] }): Promise<DebtStatusResult> {
+export async function withdrawDebts({ debtIds }: { debtIds: string[] }): Promise<DebtStatusResult> {
   return updateDebtStatus(debtIds, 'withdraw');
 }
+
+
