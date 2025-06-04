@@ -44,11 +44,14 @@ export default function DebtsClient() {
     if (!paginatedDebts) return;
     
     startTransition(async () => {
-      const refreshedData = await refreshCurrentData(currentPageCursor, true);
+      const refreshedData = await refreshCurrentData(currentPageCursor, true, currentSearchTerm);
       setPaginatedDebts(refreshedData);
-      setOriginalDebts(refreshedData);
+      if (!currentSearchTerm) {
+        // Only update original data if we're not in search mode
+        setOriginalDebts(refreshedData);
+      }
     });
-  }, [currentPageCursor, paginatedDebts]);
+  }, [currentPageCursor, currentSearchTerm, paginatedDebts]);
   
   const handleNext = useCallback((): void => {
     if (!paginatedDebts?.next_cursor) return;

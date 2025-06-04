@@ -65,14 +65,15 @@ async function changeDebtOperationAction(
   }
 }
 
-export async function refreshCurrentData(currentCursor: string | null = null, isNext: boolean = true): Promise<PaginatedDebts> {
-  devLog('refreshCurrentData called with cursor:', currentCursor, 'isNext:', isNext);
+export async function refreshCurrentData(currentCursor: string | null = null, isNext: boolean = true, accountNumber?: string | null): Promise<PaginatedDebts> {
+  devLog('refreshCurrentData called with cursor:', currentCursor, 'isNext:', isNext, 'accountNumber:', accountNumber);
   const orgId = await getCurrentUserOrgId();
   return fetchPaginatedDebts({
     orgId,
     limit: TABLE_SIZE,
     cursor: currentCursor,
-    isNext
+    isNext,
+    accountNumber
   });
 }
 
