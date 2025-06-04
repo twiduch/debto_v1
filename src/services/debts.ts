@@ -22,7 +22,6 @@ export async function fetchPaginatedDebts(params: PaginatedDebtsParams): Promise
   devLog('fetchPaginatedDebts called with params:', params);
   
   if (!params.orgId) {
-    devLog('No orgId provided, returning empty result');
     return {
       data: [],
       next_cursor: null,
