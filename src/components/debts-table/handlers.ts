@@ -23,6 +23,19 @@ export const createHandlers = (
     );
   };
 
+  const handleSelectAll = (allPageIds: string[], isChecked: boolean) => {
+    setSelectedCases(prev => {
+      if (isChecked) {
+        // Add all page IDs that aren't already selected
+        const newIds = allPageIds.filter(id => !prev.includes(id));
+        return [...prev, ...newIds];
+      } else {
+        // Remove all page IDs from selection
+        return prev.filter(id => !allPageIds.includes(id));
+      }
+    });
+  };
+
   const handlePause = async (debtIds: string[]) => {
     try {
       const result = await pauseDebtsAction(debtIds);
@@ -105,6 +118,7 @@ export const createHandlers = (
 
   return {
     handleSelectCase,
+    handleSelectAll,
     handlePause,
     handleResume,
     handleWithdraw,

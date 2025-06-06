@@ -14,7 +14,6 @@ export default async function RootLayout({
 
   return (
     <div className="flex h-screen flex-col">
-      {/* Only add inactivity timeout for authenticated users */}
       {userAuthenticated && <InactivityTimeoutWithWarning />}
       <Header userAuthenticated={userAuthenticated} />
       <main className="flex-1 wrapper">

@@ -3,7 +3,7 @@
 import Footer from "@/components/footer";
 import Header from "@/components/header";
 import { isAuthenticated } from "@/lib/user";
-// import Footer from '@web/components/footer';
+
 export default async function RootLayout({
   children,
 }: {

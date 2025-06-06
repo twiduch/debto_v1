@@ -7,7 +7,7 @@ import CaseStatusBadge from "./case-status-badge";
 import ResultDialog from "./result-dialog";
 import { PaginatedDebts } from "@/types/debt";
 import PaginationControls from "./pagination-controls";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createHandlers } from "./handlers";
 import { transformDebtsToListItems, truncateText } from "./transformers";
 
@@ -32,6 +32,7 @@ interface DebtsTableProps {
 const DebtsTable = (params: DebtsTableProps) => {
   const { paginatedDebts, onNext, onPrevious, onRefresh, onSearch, onSearchChange, onClearSearch } = params;
   const [selectedCases, setSelectedCases] = useState<string[]>([]);
+  const selectAllCheckboxRef = useRef<HTMLButtonElement>(null);
   const [dialogState, setDialogState] = useState<{
     isOpen: boolean;
     result: DebtOperationResult | null;
@@ -58,13 +59,33 @@ const DebtsTable = (params: DebtsTableProps) => {
     });
   };
 
-  const { handleSelectCase, handlePause, handleResume, handleWithdraw } = createHandlers(
+  const { handleSelectCase, handleSelectAll, handlePause, handleResume, handleWithdraw } = createHandlers(
     setSelectedCases,
     onRefresh,
     handleShowResult
   );
 
   const debtsList = transformDebtsToListItems(paginatedDebts);
+  
+  // Calculate select all checkbox state
+  const currentPageIds = debtsList.map(debt => debt.id);
+  const selectedPageIds = currentPageIds.filter(id => selectedCases.includes(id));
+  const isAllSelected = currentPageIds.length > 0 && selectedPageIds.length === currentPageIds.length;
+  const isIndeterminate = selectedPageIds.length > 0 && selectedPageIds.length < currentPageIds.length;
+
+  // Handle indeterminate state with useEffect
+  useEffect(() => {
+    if (selectAllCheckboxRef.current) {
+      const checkboxElement = selectAllCheckboxRef.current.querySelector('input[type="checkbox"]') as HTMLInputElement;
+      if (checkboxElement) {
+        checkboxElement.indeterminate = isIndeterminate;
+      }
+    }
+  }, [isIndeterminate]);
+
+  const handleSelectAllChange = (checked: boolean) => {
+    handleSelectAll(currentPageIds, checked);
+  };
 
   return (
     <div>
@@ -83,6 +104,9 @@ const DebtsTable = (params: DebtsTableProps) => {
             <TableRow>
               <TableHead className="w-12">
                 <Checkbox 
+                  checked={isAllSelected}
+                  onCheckedChange={handleSelectAllChange}
+                  ref={selectAllCheckboxRef}
                 />
               </TableHead>
               <TableHead className="w-32 max-w-[128px]">Account Number</TableHead>
