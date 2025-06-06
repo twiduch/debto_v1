@@ -47,7 +47,7 @@ const ConfirmationDialog = ({
   const getOperationDescription = () => {
     const operationText = getOperationText().toLowerCase();
     const count = selectedDebts.length;
-    return `Are you sure you want to ${operationText} ${count} debt${count > 1 ? 's' : ''}? This action cannot be undone.`;
+    return `Are you sure you want to ${operationText} ${count} debt${count > 1 ? 's' : ''}?`;
   };
 
   return (
