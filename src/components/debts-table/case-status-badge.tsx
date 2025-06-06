@@ -8,17 +8,19 @@ interface CaseStatusBadgeProps {
 }
 
 const CaseStatusBadge = ({ status }: CaseStatusBadgeProps) => {
+  const baseClasses = "w-20 justify-center"; // Fixed width and center alignment
+  
   switch (statusMapping(status)) {
     case 'active':
-      return <Badge className="bg-green-500 hover:bg-green-600">Active</Badge>;
+      return <Badge className={`bg-green-500 hover:bg-green-600 ${baseClasses}`}>Active</Badge>;
     case 'paused':
-      return <Badge className="bg-yellow-500 hover:bg-yellow-600">Paused</Badge>;
+      return <Badge className={`bg-yellow-500 hover:bg-yellow-600 ${baseClasses}`}>Paused</Badge>;
     case 'closed':
-      return <Badge className="bg-red-500 hover:bg-red-600">Closed</Badge>;
+      return <Badge className={`bg-red-500 hover:bg-red-600 ${baseClasses}`}>Closed</Badge>;
     case 'paid':
-      return <Badge className="bg-blue-500 hover:bg-blue-600">Paid</Badge>;
+      return <Badge className={`bg-blue-500 hover:bg-blue-600 ${baseClasses}`}>Paid</Badge>;
     default:
-      return <Badge>Unknown</Badge>;
+      return <Badge className={baseClasses}>Unknown</Badge>;
   }
 };
 
