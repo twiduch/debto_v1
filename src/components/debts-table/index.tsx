@@ -6,6 +6,7 @@ import DebtControls from "./debt-controls";
 import CaseStatusBadge from "./case-status-badge";
 import ResultDialog from "./result-dialog";
 import ConfirmationDialog from "./confirmation-dialog";
+import DebtDetailsDialog from "./debt-details-dialog";
 import { PaginatedDebts } from "@/types/debt";
 import { Debt } from "@/types/debt";
 import PaginationControls from "./pagination-controls";
@@ -60,6 +61,15 @@ const DebtsTable = (params: DebtsTableProps) => {
     selectedDebts: [],
   });
 
+  // Debt details dialog state
+  const [debtDetailsState, setDebtDetailsState] = useState<{
+    isOpen: boolean;
+    debt: Debt | null;
+  }>({
+    isOpen: false,
+    debt: null,
+  });
+
   // Update debt cache when new page data is loaded
   useEffect(() => {
     if (paginatedDebts.data) {
@@ -109,6 +119,23 @@ const DebtsTable = (params: DebtsTableProps) => {
       isOpen: false,
       operation: null,
       selectedDebts: [],
+    });
+  };
+
+  const handleShowDebtDetails = (debtId: string) => {
+    const debt = debtsCache.get(debtId);
+    if (debt) {
+      setDebtDetailsState({
+        isOpen: true,
+        debt,
+      });
+    }
+  };
+
+  const handleCloseDebtDetails = () => {
+    setDebtDetailsState({
+      isOpen: false,
+      debt: null,
     });
   };
 
@@ -219,8 +246,12 @@ const DebtsTable = (params: DebtsTableProps) => {
             <TableBody>
               {debtsList.length > 0 ? (
                 debtsList.map((caseItem) => (
-                  <TableRow key={caseItem.id}>
-                    <TableCell>
+                  <TableRow 
+                    key={caseItem.id} 
+                    className="cursor-pointer hover:bg-muted/50"
+                    onClick={() => handleShowDebtDetails(caseItem.id)}
+                  >
+                    <TableCell onClick={(e) => e.stopPropagation()}>
                       <Checkbox 
                         checked={selectedCases.includes(caseItem.id)}
                         onCheckedChange={(checked) => handleSelectCase(caseItem.id, !!checked)}
@@ -268,13 +299,19 @@ const DebtsTable = (params: DebtsTableProps) => {
           <div className="divide-y">
             {debtsList.length > 0 ? (
               debtsList.map((caseItem) => (
-                <div key={caseItem.id} className="p-4 space-y-3">
+                <div 
+                  key={caseItem.id} 
+                  className="p-4 space-y-3 cursor-pointer hover:bg-muted/50"
+                  onClick={() => handleShowDebtDetails(caseItem.id)}
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <Checkbox 
-                        checked={selectedCases.includes(caseItem.id)}
-                        onCheckedChange={(checked) => handleSelectCase(caseItem.id, !!checked)}
-                      />
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <Checkbox 
+                          checked={selectedCases.includes(caseItem.id)}
+                          onCheckedChange={(checked) => handleSelectCase(caseItem.id, !!checked)}
+                        />
+                      </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium text-muted-foreground">Account Number</div>
                         <div className="font-semibold">{caseItem.accountNumber}</div>
@@ -337,6 +374,12 @@ const DebtsTable = (params: DebtsTableProps) => {
         onClose={handleCloseDialog}
         result={dialogState.result}
         operation={dialogState.operation}
+      />
+
+      <DebtDetailsDialog
+        isOpen={debtDetailsState.isOpen}
+        onClose={handleCloseDebtDetails}
+        debt={debtDetailsState.debt}
       />
     </div>
   );
