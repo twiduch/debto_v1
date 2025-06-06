@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 import { pauseDebtsAction, resumeDebtsAction, withdrawDebtsAction } from "@/app/dashboard/actions";
 import { devLog } from "@/lib/utils";
+import { Debt } from "@/types/debt";
 
 interface DebtOperationResult {
   success: boolean;
@@ -13,7 +14,9 @@ interface DebtOperationResult {
 export const createHandlers = (
   setSelectedCases: Dispatch<SetStateAction<string[]>>,
   onRefresh: () => void,
-  onShowResult: (result: DebtOperationResult, operation: 'pause' | 'resume' | 'withdraw') => void
+  onShowResult: (result: DebtOperationResult, operation: 'pause' | 'resume' | 'withdraw') => void,
+  onShowConfirmation: (operation: 'pause' | 'resume' | 'withdraw', selectedDebts: Debt[]) => void,
+  allDebts: Debt[]
 ) => {
   const handleSelectCase = (caseId: string, isChecked: boolean) => {
     setSelectedCases(prev => 
@@ -34,6 +37,25 @@ export const createHandlers = (
         return prev.filter(id => !allPageIds.includes(id));
       }
     });
+  };
+
+  const getSelectedDebts = (selectedIds: string[]): Debt[] => {
+    return allDebts.filter(debt => selectedIds.includes(debt.id));
+  };
+
+  const handlePauseClick = (selectedIds: string[]) => {
+    const selectedDebts = getSelectedDebts(selectedIds);
+    onShowConfirmation('pause', selectedDebts);
+  };
+
+  const handleResumeClick = (selectedIds: string[]) => {
+    const selectedDebts = getSelectedDebts(selectedIds);
+    onShowConfirmation('resume', selectedDebts);
+  };
+
+  const handleWithdrawClick = (selectedIds: string[]) => {
+    const selectedDebts = getSelectedDebts(selectedIds);
+    onShowConfirmation('withdraw', selectedDebts);
   };
 
   const handlePause = async (debtIds: string[]) => {
@@ -119,6 +141,9 @@ export const createHandlers = (
   return {
     handleSelectCase,
     handleSelectAll,
+    handlePauseClick,
+    handleResumeClick,
+    handleWithdrawClick,
     handlePause,
     handleResume,
     handleWithdraw,
