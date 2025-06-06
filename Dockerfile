@@ -1,43 +1,43 @@
-# syntax=docker.io/docker/dockerfile:1
-
-FROM node:22-alpine AS base
-
-# Install dependencies only when needed
+FROM node:18-alpine AS base
 FROM base AS deps
-# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
+
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml* .npmrc* ./
-RUN \
-  if [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i --frozen-lockfile; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+COPY package.json package-lock.json* ./
+RUN npm ci --only=production
 
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV production
+ENV NEXT_TELEMETRY_DISABLED 1
 
-RUN \
-  if [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm run build; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+RUN npm run build
 
-# Production image, copy all the files and run next
 FROM base AS runner
 WORKDIR /app
 
-ENV NODE_ENV=production
+ENV NODE_ENV production
+ENV NEXT_TELEMETRY_DISABLED 1
 
-ENV NEXT_TELEMETRY_DISABLED=1
+# Ensure logs go to stdout/stderr for container log collection
+ENV FORCE_COLOR=0
+ENV NPM_CONFIG_LOGLEVEL=warn
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
+
+RUN mkdir .next
+RUN chown nextjs:nodejs .next
+
+# Create symbolic links to redirect any potential log files to stdout/stderr
+RUN ln -sf /dev/stdout /var/log/app.log
+RUN ln -sf /dev/stderr /var/log/app-error.log
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
@@ -48,7 +48,7 @@ USER nextjs
 
 EXPOSE 3000
 
-ENV PORT=3000
+ENV PORT 3000
+ENV HOSTNAME "0.0.0.0"
 
-ENV HOSTNAME="0.0.0.0"
 CMD ["node", "server.js"]

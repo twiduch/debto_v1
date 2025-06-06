@@ -132,7 +132,7 @@ const DebtsTable = (params: DebtsTableProps) => {
     setSelectedCases,
     handleRefreshWithCacheClear,
     handleShowResult,
-    (operation, _) => {
+    (operation) => {
       // Use cached debts instead of current page debts
       const selectedDebts = getSelectedDebtsFromCache(selectedCases);
       handleShowConfirmation(operation, selectedDebts);
